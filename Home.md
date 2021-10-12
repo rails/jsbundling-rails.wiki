@@ -4,38 +4,20 @@ Welcome to the jsbundling-rails wiki!
 
 e.g. how to have React production build on production and keep the development build on development/test environments
 
-Create a script named `bin/build` with:
-
-```ruby
-#!/usr/bin/env ruby
-
-def log_and_exec(*args)
-  args += ARGV
-  puts args.join(" ")
-  system(args.join(" "))
-end
-
-if ENV["NODE_ENV"] == "production"
-  log_and_exec(
-    "esbuild",
-    "app/javascript/*.*",
-    "--bundle",
-    "--outdir=app/assets/builds",
-    "'--define:process.env.NODE_ENV=\"production\"'",
-    "--minify"
-  )
-else
-  log_and_exec(
-    "esbuild",
-    "app/javascript/*.*",
-    "--bundle",
-    "--outdir=app/assets/builds",
-  )
-end
-```
-
-And then in your `package.json`, replace the `build` command with:
+`package.json`
 
 ```json
-    "build": "./bin/build",
+"scripts": {
+  "build": "esbuild app/javascript/*.* --bundle --outdir=app/assets/builds '--define:process.env.NODE_ENV=\"production\"' --minify",
+  "build-dev": "esbuild app/javascript/*.* --bundle --outdir=app/assets/builds"
+}
 ```
+
+`Procfile.dev`
+
+```
+web: bin/rails server -p 3000
+js: yarn build-dev --watch
+```
+
+[Credits to @betorina](https://github.com/rails/jsbundling-rails/discussions/32#discussioncomment-1404345)
